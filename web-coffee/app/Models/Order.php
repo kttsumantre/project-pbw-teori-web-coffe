@@ -15,6 +15,9 @@ class Order extends Model
         'user_id',
         'status',
         'payment_method',
+        'payment_reference',
+        'payment_expires_at',
+        'paid_at',
         'total',
         'customer_name',
         'customer_phone',
@@ -27,6 +30,8 @@ class Order extends Model
             'status' => OrderStatus::class,
             'payment_method' => PaymentMethod::class,
             'total' => 'integer',
+            'payment_expires_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -38,5 +43,11 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function needsOnlinePayment(): bool
+    {
+        return $this->status === OrderStatus::Pending
+            && $this->payment_method->requiresGateway();
     }
 }
