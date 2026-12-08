@@ -184,6 +184,7 @@
                         <tr>
                             <th class="px-6 py-3.5">Kode Pesanan</th>
                             <th class="px-6 py-3.5">Pelanggan</th>
+                            <th class="px-6 py-3.5">Waktu</th>
                             <th class="px-6 py-3.5">Status</th>
                             <th class="px-6 py-3.5 text-right">Total</th>
                             <th class="px-6 py-3.5 text-right">Aksi</th>
@@ -198,6 +199,7 @@
                                     </a>
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-4 text-stone-700">{{ $order->customer_name }}</td>
+                                <td class="whitespace-nowrap px-6 py-4 text-stone-500">{{ $order->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB</td>
                                 <td class="whitespace-nowrap px-6 py-4"><x-status-badge :status="$order->status" /></td>
                                 <td class="whitespace-nowrap px-6 py-4 text-right font-semibold tabular-nums text-stone-900">
                                     <x-money :value="$order->total" />
