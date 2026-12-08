@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Exceptions\CheckoutException;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Order;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Support\CartLine;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class OrderService
@@ -69,16 +71,27 @@ class OrderService
                 $product->decrement('stock', $line->quantity);
             }
 
-            $order = Order::create([
+            $paymentMethod = PaymentMethod::from($data['payment_method']);
+
+            $orderPayload = [
                 'order_code' => $this->generateCode(),
                 'user_id' => $user->id,
                 'status' => OrderStatus::Pending,
-                'payment_method' => $data['payment_method'],
+                'payment_method' => $paymentMethod->value,
                 'total' => $total,
                 'customer_name' => $data['customer_name'],
                 'customer_phone' => $data['customer_phone'],
                 'notes' => $data['notes'] ?? null,
-            ]);
+            ];
+
+            if (Schema::hasColumn('orders', 'payment_reference')) {
+                $orderPayload['payment_reference'] = 'PAY-'.strtoupper($paymentMethod->value).'-'.now()->format('ymd').'-'.Str::upper(Str::random(5));
+                $orderPayload['payment_expires_at'] = $paymentMethod->requiresGateway()
+                    ? now()->addMinutes(PaymentService::EXPIRY_MINUTES)
+                    : null;
+            }
+
+            $order = Order::create($orderPayload);
 
             $order->items()->createMany($items);
 
@@ -92,7 +105,7 @@ class OrderService
     }
 
     /**
-     * Mengubah status pesanan (dipakai admin).
+     * Mengubah status pesanan (dipakai admin atau pembatalan).
      * Pesanan yang dibatalkan mengembalikan stok dan tidak bisa dibuka lagi.
      *
      * @throws DomainException
@@ -114,7 +127,13 @@ class OrderService
                 }
             }
 
-            $order->update(['status' => $status]);
+            $payload = ['status' => $status];
+
+            if ($status === OrderStatus::Paid && Schema::hasColumn('orders', 'paid_at') && ! $order->paid_at) {
+                $payload['paid_at'] = now();
+            }
+
+            $order->update($payload);
 
             return $order;
         });

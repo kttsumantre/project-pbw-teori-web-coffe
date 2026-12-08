@@ -69,6 +69,14 @@
                 <div>
                     <dt class="text-stone-500">Pembayaran</dt>
                     <dd class="font-medium text-stone-900">{{ $order->payment_method->label() }}</dd>
+                    @if ($order->payment_reference)
+                        <dd class="mt-0.5 font-mono text-xs text-stone-500">Ref: {{ $order->payment_reference }}</dd>
+                    @endif
+                    @if ($order->paid_at)
+                        <dd class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                            Lunas &middot; {{ $order->paid_at->translatedFormat('d M Y, H:i') }}
+                        </dd>
+                    @endif
                 </div>
                 <div>
                     <dt class="text-stone-500">Dibuat</dt>

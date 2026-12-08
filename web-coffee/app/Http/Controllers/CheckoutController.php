@@ -35,8 +35,14 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
+        if ($order->payment_method->requiresGateway()) {
+            return redirect()
+                ->route('payments.show', $order->order_code)
+                ->with('success', 'Pesanan dibuat! Selesaikan pembayaran melalui halaman di bawah ini.');
+        }
+
         return redirect()
             ->route('orders.show', $order->order_code)
-            ->with('success', 'Pesananmu sudah kami terima.');
+            ->with('success', 'Pesananmu sudah kami terima. Silakan bayar di kasir saat mengambil pesanan.');
     }
 }
