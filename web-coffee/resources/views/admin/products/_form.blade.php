@@ -1,4 +1,7 @@
-@php($p = $product ?? null)
+@php
+    $p = $product ?? null;
+    $page = max(1, (int) old('page', request()->query('page', 1)));
+@endphp
 
 <form method="POST"
       action="{{ $p ? route('admin.products.update', $p) : route('admin.products.store') }}"
@@ -7,6 +10,7 @@
     @csrf
     @if ($p)
         @method('PUT')
+        <input type="hidden" name="page" value="{{ $page }}">
     @endif
 
     <x-field label="Nama menu" name="name">
@@ -52,6 +56,12 @@
 
     <div class="flex gap-3">
         <x-button class="px-5 py-2.5">Simpan menu</x-button>
-        <x-button variant="ghost" :href="route('admin.products.index')" class="px-5 py-2.5">Batal</x-button>
+        <x-button
+            variant="ghost"
+            :href="route('admin.products.index', $page > 1 ? ['page' => $page] : [])"
+            class="px-5 py-2.5"
+        >
+            Batal
+        </x-button>
     </div>
 </form>

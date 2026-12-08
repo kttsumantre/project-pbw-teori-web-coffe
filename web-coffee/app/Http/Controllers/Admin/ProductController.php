@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -47,17 +48,23 @@ class ProductController extends Controller
     {
         $products->update($product, $request->validated());
 
+        $page = max(1, $request->integer('page', 1));
+
         return redirect()
-            ->route('admin.products.index')
+            ->route('admin.products.index', $page > 1 ? ['page' => $page] : [])
             ->with('success', "Menu {$product->name} diperbarui.");
     }
 
-    public function destroy(Product $product, ProductService $products): RedirectResponse
+    public function destroy(Request $request, Product $product, ProductService $products): RedirectResponse
     {
         $products->delete($product);
 
+        $page = max(1, $request->integer('page', 1));
+        $lastPage = max(1, (int) ceil(Product::count() / 10));
+        $targetPage = min($page, $lastPage);
+
         return redirect()
-            ->route('admin.products.index')
+            ->route('admin.products.index', $targetPage > 1 ? ['page' => $targetPage] : [])
             ->with('success', "Menu {$product->name} dihapus.");
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,7 @@ Route::post('/masukan', [FeedbackController::class, 'store'])
 
 Route::prefix('keranjang')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::delete('/', [CartController::class, 'clear'])->name('clear');
     Route::post('/{product}', [CartController::class, 'store'])->name('store');
     Route::patch('/{product}', [CartController::class, 'update'])->name('update');
     Route::delete('/{product}', [CartController::class, 'destroy'])->name('destroy');
@@ -38,6 +40,12 @@ Route::prefix('keranjang')->name('cart.')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::prefix('pembayaran')->name('payments.')->group(function () {
+        Route::get('/{order:order_code}', [PaymentController::class, 'show'])->name('show');
+        Route::post('/{order:order_code}/konfirmasi', [PaymentController::class, 'confirm'])->name('confirm');
+        Route::post('/{order:order_code}/batal', [PaymentController::class, 'cancel'])->name('cancel');
+    });
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order:order_code}', [OrderController::class, 'show'])->name('orders.show');
