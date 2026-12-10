@@ -101,11 +101,4 @@ class CartController extends Controller
 
         return redirect()->route('cart.index')->with('success', 'Keranjang berhasil dikosongkan.');
     }
-
-    public function clear(CartService $cart): RedirectResponse
-    {
-        $cart->clear();
-
-        return redirect()->route('cart.index')->with('success', 'Keranjang berhasil dikosongkan.');
-    }
 }
