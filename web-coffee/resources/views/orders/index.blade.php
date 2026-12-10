@@ -24,7 +24,7 @@
                     @foreach ($orders as $order)
                         <tr>
                             <td class="px-4 py-3 font-mono font-semibold text-stone-900">{{ $order->order_code }}</td>
-                            <td class="px-4 py-3 text-stone-600">{{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
+                            <td class="px-4 py-3 text-stone-600">{{ $order->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB</td>
                             <td class="px-4 py-3 text-stone-700">{{ $order->payment_method->label() }}</td>
                             <td class="px-4 py-3"><x-status-badge :status="$order->status" /></td>
                             <td class="px-4 py-3 text-right font-semibold tabular-nums"><x-money :value="$order->total" /></td>

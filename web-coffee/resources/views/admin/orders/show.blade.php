@@ -74,13 +74,13 @@
                     @endif
                     @if ($order->paid_at)
                         <dd class="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                            Lunas &middot; {{ $order->paid_at->translatedFormat('d M Y, H:i') }}
+                            Lunas &middot; {{ $order->paid_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
                         </dd>
                     @endif
                 </div>
                 <div>
                     <dt class="text-stone-500">Dibuat</dt>
-                    <dd class="text-stone-900">{{ $order->created_at->translatedFormat('d F Y, H:i') }}</dd>
+                    <dd class="text-stone-900">{{ $order->created_at->timezone(config('app.timezone', 'Asia/Jakarta'))->translatedFormat('d F Y, H:i') }} WIB</dd>
                 </div>
                 @if ($order->notes)
                     <div>

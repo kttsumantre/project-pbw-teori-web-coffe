@@ -42,11 +42,19 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-2">
-                                    <x-button variant="ghost" :href="route('admin.products.edit', $product)" class="px-3 py-1.5">Edit</x-button>
+                                    <x-button
+                                        variant="ghost"
+                                        :href="route('admin.products.edit', ['product' => $product, 'page' => $products->currentPage()])"
+                                        class="px-3 py-1.5"
+                                    >
+                                        Edit
+                                    </x-button>
+                                
                                     <form method="POST" action="{{ route('admin.products.destroy', $product) }}"
                                           onsubmit="return confirm('Hapus menu {{ addslashes($product->name) }}? Riwayat pesanan tidak ikut terhapus.')">
                                         @csrf
                                         @method('DELETE')
+                                        <input type="hidden" name="page" value="{{ $products->currentPage() }}">
                                         <x-button variant="danger" class="px-3 py-1.5">Hapus</x-button>
                                     </form>
                                 </div>

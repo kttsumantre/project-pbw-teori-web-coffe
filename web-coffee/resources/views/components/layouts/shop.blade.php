@@ -44,15 +44,23 @@
 
             <!-- Aksi Kanan: Keranjang & Profil di Pojok Paling Kanan -->
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <!-- Tombol Keranjang -->
-                <a href="{{ route('cart.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-sm font-semibold text-stone-800 hover:border-stone-300 hover:bg-stone-100 transition">
+                <!-- Tombol Keranjang (Real-time Badge) -->
+                <a
+                    href="{{ route('cart.index') }}"
+                    x-data="{ count: {{ (int) $cartCount }} }"
+                    @cart-updated.window="count = Number($event.detail.count ?? count)"
+                    class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-sm font-semibold text-stone-800 hover:border-stone-300 hover:bg-stone-100 transition"
+                >
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-4 w-4 text-amber-800">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
                     </svg>
                     <span class="hidden sm:inline">Keranjang</span>
-                    @if ($cartCount > 0)
-                        <span class="rounded-full bg-amber-700 px-2 py-0.5 text-xs font-bold text-white">{{ $cartCount }}</span>
-                    @endif
+                    <span
+                        x-show="count > 0"
+                        x-cloak
+                        x-text="count"
+                        class="rounded-full bg-amber-700 px-2 py-0.5 text-xs font-bold text-white"
+                    >{{ $cartCount }}</span>
                 </a>
 
                 @auth
@@ -208,5 +216,35 @@
             </div>
         </div>
     </footer>
+    {{-- Floating Toast Notifikasi (AJAX Add-to-Cart / Update Keranjang) --}}
+    <div
+        x-data="{
+            show: false,
+            message: '',
+            type: 'success',
+            timeout: null,
+            openToast(detail) {
+                this.message = detail.message || '';
+                this.type = detail.type || 'success';
+                this.show = true;
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.show = false; }, 2800);
+            }
+        }"
+        @toast.window="openToast($event.detail)"
+        x-show="show"
+        x-transition
+        x-cloak
+        role="status"
+        style="position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60; max-width: 22rem;"
+        :class="type === 'error'
+            ? 'border-red-200 bg-red-600 text-white'
+            : 'border-stone-700 bg-stone-900 text-white'"
+        class="flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xl"
+    >
+        <span x-show="type !== 'error'" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-extrabold text-stone-900">&check;</span>
+        <span x-show="type === 'error'" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-red-600">!</span>
+        <span x-text="message" class="leading-snug"></span>
+    </div>
 </body>
 </html>
